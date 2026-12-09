@@ -6,6 +6,8 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-09
+
 ### Changed
 
 - **A session's Ghostty tab is titled with its name first**, `project-a · engineroom` rather than
