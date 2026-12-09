@@ -8,6 +8,11 @@ All notable changes are recorded here. The format follows
 
 ### Changed
 
+- **A session's Ghostty tab is titled with its name first**, `project-a · engineroom` rather than
+  `engineroom: project-a`: Ghostty cuts a long title from the right, so with many tabs open every
+  one read "engineroom..." and none said which session it was. Tabs opened by an earlier version
+  keep their old title and are not found again: a join of their session opens a new window, so
+  close them first.
 - **Installing a release starts with `brew trust kyleyharris/engineroom`**, once per Mac: Homebrew
   loads nothing from a tap outside its own until it is trusted. The README, the setup guide and the
   setup skill say so.

@@ -94,9 +94,14 @@ func Choose(saved string) (Terminal, error) {
 	return Terminal{}, fmt.Errorf("no terminal engineroom knows is installed on this Mac")
 }
 
-// TabPrefix starts the title of every tab engineroom opens in Ghostty. The window holding such a tab is
-// the engineroom window, so every session joined goes into it as a tab of its own.
-const TabPrefix = "engineroom: "
+// TabSuffix ends the title of every tab engineroom opens in Ghostty. The window holding such a tab is
+// the engineroom window, so every session joined goes into it as a tab of its own. It is at the end,
+// not the start, because Ghostty cuts a long title from the right: with the session's name first, a
+// window of many tabs still shows which session each one is.
+const TabSuffix = " · engineroom"
+
+// TabTitle is the title of the tab session is joined in: its name, then TabSuffix.
+func TabTitle(session string) string { return session + TabSuffix }
 
 // ghosttyScript opens a session in the one Ghostty window that holds the sessions: the tab already
 // joined to it when there is one, else a new tab in the window holding the engineroom tabs, else a new
@@ -106,8 +111,8 @@ const TabPrefix = "engineroom: "
 // the new tab is
 // open and the windows are no longer being walked: closing it during the walk, when it was its
 // window's only tab, closed the window under the walk ("Can't get item 2 of every window").
-// Only a tab with nothing running is closed, so closing it asks nothing and loses nothing. Each tab is titled TabPrefix and the session's name, which
-// is how the window and the tab are found again; Ghostty keeps a set title whatever the program in
+// Only a tab with nothing running is closed, so closing it asks nothing and loses nothing. Each tab is titled TabTitle (the session's name, then
+// TabSuffix), which is how the window and the tab are found again; Ghostty keeps a set title whatever the program in
 // the tab sets. It brings Ghostty to the front. Its arguments are the tab's title, the command
 // line, and the PATH the command runs with.
 //
@@ -151,7 +156,7 @@ var ghosttyScript = []string{
 	"set deadTab to t",
 	"set deadWindow to w",
 	"end if",
-	`if o starts with "` + TabPrefix + `" then set engineroomWindow to w`,
+	`if o ends with "` + TabSuffix + `" then set engineroomWindow to w`,
 	"end repeat",
 	"end repeat",
 	"if deadTab is not missing value then set engineroomWindow to deadWindow",
@@ -203,7 +208,7 @@ func Open(t Terminal, session string, argv []string) action.Command {
 			args = append(args, "-e", l)
 		}
 		return action.Command{
-			Argv: launch.Clean(append(args, TabPrefix+session, shell.Join(argv), path)...),
+			Argv: launch.Clean(append(args, TabTitle(session), shell.Join(argv), path)...),
 			Why:  "join the session in a tab of the Ghostty window that holds the sessions",
 			OnFail: "Ghostty did not take the request. The first time, macOS asks whether engineroom may control Ghostty; " +
 				"if that was refused, allow it in System Settings, Privacy & Security, Automation. " +

@@ -56,7 +56,7 @@ func TestOpenCommands(t *testing.T) {
 	// The command line is quoted for a shell, with no prefix: Ghostty's scripting runs it as
 	// given through the login shell, and a "shell:" prefix was taken as part of the path. The
 	// PATH goes to the tab as a variable of its own.
-	if g.Argv[2] != "/usr/bin/osascript" || g.Argv[n-3] != "engineroom: my project" || g.Argv[n-2] != "/x/engineroom open 'my project'" || g.Argv[n-1] != "/tools-a:/usr/bin" {
+	if g.Argv[2] != "/usr/bin/osascript" || g.Argv[n-3] != "my project · engineroom" || g.Argv[n-2] != "/x/engineroom open 'my project'" || g.Argv[n-1] != "/tools-a:/usr/bin" {
 		t.Fatal(g.Argv)
 	}
 	withPath := "/usr/bin/env PATH=/tools-a:/usr/bin /x/engineroom open 'my project'"
@@ -91,7 +91,7 @@ func TestOpenCommands(t *testing.T) {
 func TestGhosttyJoinsIntoOneWindow(t *testing.T) {
 	g := Open(Terminal{Name: "Ghostty"}, "project-a", []string{"/x/engineroom", "join", "project-a"})
 	script := strings.Join(ghosttyScript, "\n")
-	for _, want := range []string{`if o is tabTitle then`, `select tab t`, `if o starts with "engineroom: " then set engineroomWindow to w`,
+	for _, want := range []string{`if o is tabTitle then`, `select tab t`, `if o ends with " · engineroom" then set engineroomWindow to w`,
 		"new tab in engineroomWindow with configuration {command:joinCommand, environment variables:joinEnv}", "if engineroomWindow is missing value then",
 		// A tab whose join ended is closed and replaced in its window, never brought forward.
 		"if (pid of focused terminal of t) is not 0 then", "set deadTab to t", "if deadTab is not missing value then set engineroomWindow to deadWindow", "close tab deadTab"} {
