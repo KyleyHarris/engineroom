@@ -17,7 +17,7 @@ import (
 //
 // It opens and closes Ghostty tabs and windows on the screen, so it runs only when asked for:
 // ENGINEROOM_TEST_GHOSTTY=1 go test ./internal/terminal -run Live. Every tab it makes is titled
-// "engineroom: live-test-..." and is closed again; the developer's own tabs are only read.
+// "live-test-... · engineroom" and is closed again; the developer's own tabs are only read.
 //
 // Fails if a live tab is not brought forward as it is, if a dead tab (beside another, or alone in
 // its window) is not replaced by exactly one live tab, or if the script errors.
@@ -42,10 +42,10 @@ func TestLiveGhosttyJoinReplacesOnlyDeadTabs(t *testing.T) {
 
 	t.Run("a live tab is brought forward, not replaced", func(t *testing.T) {
 		s := prefix + "live"
-		ghostty(t, `set nw to new window with configuration {command:"/bin/sleep 6"}`, `set name override of (selected tab of nw) to "`+TabPrefix+s+`"`)
-		before := liveTestTabs(t, TabPrefix+s)
+		ghostty(t, `set nw to new window with configuration {command:"/bin/sleep 6"}`, `set name override of (selected tab of nw) to "`+TabTitle(s)+`"`)
+		before := liveTestTabs(t, TabTitle(s))
 		join(s)
-		after := liveTestTabs(t, TabPrefix+s)
+		after := liveTestTabs(t, TabTitle(s))
 		if len(before) != 1 || len(after) != 1 || after[0].id != before[0].id {
 			t.Fatalf("tabs before %v, after %v", before, after)
 		}
@@ -53,12 +53,12 @@ func TestLiveGhosttyJoinReplacesOnlyDeadTabs(t *testing.T) {
 
 	t.Run("a dead tab beside another is replaced in its window", func(t *testing.T) {
 		s := prefix + "beside"
-		ghostty(t, `set nw to new window with configuration {command:"/bin/echo other"}`, `set name override of (selected tab of nw) to "`+TabPrefix+prefix+`other"`,
-			`set dt to new tab in nw with configuration {command:"/bin/echo ended"}`, `set name override of dt to "`+TabPrefix+s+`"`)
-		waitDead(t, TabPrefix+s)
-		before := liveTestTabs(t, TabPrefix+s)
+		ghostty(t, `set nw to new window with configuration {command:"/bin/echo other"}`, `set name override of (selected tab of nw) to "`+TabTitle(prefix+"other")+`"`,
+			`set dt to new tab in nw with configuration {command:"/bin/echo ended"}`, `set name override of dt to "`+TabTitle(s)+`"`)
+		waitDead(t, TabTitle(s))
+		before := liveTestTabs(t, TabTitle(s))
 		join(s)
-		after := liveTestTabs(t, TabPrefix+s)
+		after := liveTestTabs(t, TabTitle(s))
 		if len(after) != 1 || after[0].pid == 0 || after[0].window != before[0].window {
 			t.Fatalf("tabs before %v, after %v: want one live tab in the same window", before, after)
 		}
@@ -66,10 +66,10 @@ func TestLiveGhosttyJoinReplacesOnlyDeadTabs(t *testing.T) {
 
 	t.Run("a dead tab alone in its window is replaced without an error", func(t *testing.T) {
 		s := prefix + "alone"
-		ghostty(t, `set nw to new window with configuration {command:"/bin/echo ended"}`, `set name override of (selected tab of nw) to "`+TabPrefix+s+`"`)
-		waitDead(t, TabPrefix+s)
+		ghostty(t, `set nw to new window with configuration {command:"/bin/echo ended"}`, `set name override of (selected tab of nw) to "`+TabTitle(s)+`"`)
+		waitDead(t, TabTitle(s))
 		join(s)
-		after := liveTestTabs(t, TabPrefix+s)
+		after := liveTestTabs(t, TabTitle(s))
 		if len(after) != 1 || after[0].pid == 0 {
 			t.Fatalf("tabs after %v: want one live tab", after)
 		}
@@ -135,7 +135,7 @@ func closeLiveTestTabs(t *testing.T, prefix string) {
 	for i := 0; i < 20; i++ {
 		out := ghostty(t, "repeat with w in windows", "repeat with tb in tabs of w", `set o to ""`, "try",
 			"set o to (name override of tb) as text", "end try",
-			`if o starts with "`+TabPrefix+prefix+`" then`, "close tab tb", `return "closed"`, "end if",
+			`if o starts with "`+prefix+`" and o ends with "`+TabSuffix+`" then`, "close tab tb", `return "closed"`, "end if",
 			"end repeat", "end repeat", `return "none"`)
 		if out != "closed" {
 			return

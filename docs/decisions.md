@@ -299,8 +299,9 @@ and a panel that stays open over the joined window is in the way.
 **Decision.**
 
 - Joining in Ghostty runs an AppleScript through `osascript`, shown with the plan like any
-  command. Each tab is titled `engineroom: <session>`, which is how the window and the tab are
-  found again. Joining a session whose tab is open selects that tab; otherwise a new tab goes
+  command. Each tab is titled `<session> · engineroom`, which is how the window and the tab are
+  found again. The session's name comes first because Ghostty cuts a long title from the right, so
+  a window of many tabs still shows which session each one is. Joining a session whose tab is open selects that tab; otherwise a new tab goes
   into that window, or a new window when there is none.
 - The tab runs the `engineroom join ...` line with the program's PATH passed in, because a tab
   starts with the running Ghostty's environment.

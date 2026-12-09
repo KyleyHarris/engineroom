@@ -281,7 +281,7 @@ func joinedIn(t *testing.T, m *journey.Machine, session string) {
 	t.Helper()
 	w := m.Windows()
 	if len(w) != 1 || !strings.HasPrefix(w[0], "osascript ") || !strings.Contains(w[0], `tell application "Ghostty"`) ||
-		!strings.Contains(w[0], " engineroom: "+session+" ") || !strings.Contains(w[0], " join "+session+" ") {
+		!strings.Contains(w[0], " "+session+" · engineroom ") || !strings.Contains(w[0], " join "+session+" ") {
 		t.Fatalf("windows opened: %q", w)
 	}
 }
