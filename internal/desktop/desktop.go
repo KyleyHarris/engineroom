@@ -56,6 +56,18 @@ func Domain() (string, bool) {
 	return GUI(), true
 }
 
+// Outside reports whether the program runs on a Mac outside the desktop login, as it does in an
+// SSH login (launchctl managername is "Aqua" only inside it). There the login keychain cannot be
+// read, so anything kept only in it, such as a gh token, reads as missing. It is false off a Mac
+// and when launchctl cannot be asked, where there is no keychain to explain.
+func Outside() bool {
+	if runtime.GOOS != "darwin" {
+		return false
+	}
+	out, err := exec.Command("launchctl", "managername").Output()
+	return err == nil && strings.TrimSpace(string(out)) != "Aqua"
+}
+
 // GUI is the launchd domain of this user's desktop login.
 func GUI() string { return fmt.Sprintf("gui/%d", os.Getuid()) }
 

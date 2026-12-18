@@ -145,6 +145,20 @@ func (m *Machine) write(path, content string) {
 	}
 }
 
+// OutsideDesktopLogin makes the program on this machine find itself outside the desktop login, as
+// it is in an SSH login: a launchctl stand-in answers managername with "Background", which is
+// what macOS answers there, and passes every other request to the real launchctl. A journey
+// cannot open a real SSH login on the Mac it runs on, so this is the one part of that login it
+// stands in for.
+func (m *Machine) OutsideDesktopLogin() {
+	m.t.Helper()
+	path := filepath.Join(m.Bin, "launchctl")
+	m.write(path, "#!/bin/sh\n[ \"$1\" = managername ] && { echo Background; exit 0; }\nexec /bin/launchctl \"$@\"\n")
+	if err := os.Chmod(path, 0o755); err != nil {
+		m.t.Fatal(err)
+	}
+}
+
 // ConfigPath is where the program reads this machine's configuration.
 func (m *Machine) ConfigPath() string {
 	return filepath.Join(m.Home, ".config", "engineroom", "config.toml")

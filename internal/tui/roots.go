@@ -259,7 +259,9 @@ func (m Model) browseView() string {
 	b.WriteString(titleStyle.Render("Repositories of "+r.Owner+" on GitHub") + dimStyle.Render("  root "+r.Name+", cloned into "+r.Path) + "\n\n")
 	switch {
 	case m.ghProblem != nil:
-		b.WriteString(errStyle.Render(m.ghProblem.Reason) + "\n")
+		// The reason is wrapped at the screen's width, never cut at its edge: its end is often the
+		// part that says why (a token the login cannot read), and a cut line would hide it.
+		b.WriteString(errStyle.Width(m.cols()-3).Render(m.ghProblem.Reason) + "\n")
 		if m.ghProblem.Fix != "" {
 			b.WriteString("\nTo fix it, run this on " + on(m.src.Where()) + ", then press ctrl+r:\n\n  " + commandStyle.Render(m.ghProblem.Fix) + "\n")
 		}
