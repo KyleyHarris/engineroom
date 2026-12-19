@@ -91,7 +91,9 @@ type ProjectPage struct {
 	Scripts  []ScriptView `json:"scripts"`
 	Secrets  []SecretView `json:"secrets,omitempty"`
 	// Tasks are the project's own named jobs (engineroomfile.Task), run in a checkout.
-	Tasks     []TaskView     `json:"tasks,omitempty"`
+	Tasks []TaskView `json:"tasks,omitempty"`
+	// Share is whether the project has a share folder (D-043), for the page's Share button.
+	Share     bool           `json:"share,omitempty"`
 	Checkouts []CheckoutView `json:"checkouts"`
 	// Problem is a settings file that cannot be read, said instead of leaving the page empty.
 	Problem string `json:"problem,omitempty"`
@@ -176,6 +178,7 @@ func Page(cfg *config.Config, name string) (ProjectPage, error) {
 			page.Reserve = append(page.Reserve, r.String())
 		}
 		page.Slots = len(sp.Rows)
+		page.Share = sp.Share
 		for _, t := range sp.Tasks {
 			page.Tasks = append(page.Tasks, TaskView{Name: t.Name, About: t.About})
 		}

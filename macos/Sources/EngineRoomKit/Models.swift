@@ -166,6 +166,19 @@ public struct BranchLinks: Decodable, Sendable, Hashable {
     public let pulls: String?
 }
 
+/// Where a project's share folder is on this Mac (`engineroom api share <name>`, D-043): with no
+/// root, none is set here; a problem is why it cannot be given; make is the commands that would
+/// make it, shown before they run.
+public struct ShareInfo: Decodable, Sendable, Hashable {
+    public let project: String
+    public let share: Bool
+    public let place: String
+    public let root: String?
+    public let folder: String?
+    public let problem: String?
+    public let make: [String]?
+}
+
 /// One project's page (`engineroom api project <name>`).
 public struct ProjectPage: Decodable, Sendable, Hashable {
     public let name: String
@@ -183,6 +196,8 @@ public struct ProjectPage: Decodable, Sendable, Hashable {
     public let secrets: [SecretView]?
     /// The project's own named tasks (engineroom.toml's [[task]]), run in a checkout.
     public let tasks: [TaskView]?
+    /// Whether the project has a share folder (D-043), for the Share button.
+    public let share: Bool?
     public let checkouts: [CheckoutView]
     public let problem: String?
     /// Servers on the project's ports that belong to no running session (D-020): shown, each with

@@ -38,5 +38,10 @@
     "value": "Root",
     "plural": "Roots",
     "description": "A folder on the engine tied to one GitHub owner and the account that lists it; that owner's repositories are cloned into it"
+  },
+  "shareRoot": {
+    "value": "Share root",
+    "plural": "Share roots",
+    "description": "A folder on one machine, usually a synced one, under which every project's share folder is kept; each machine has its own"
   }
 }

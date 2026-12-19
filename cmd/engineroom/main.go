@@ -169,6 +169,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return runBrowse(args[1:], stdout, stderr)
 	case "gh":
 		return runGH(args[1:], stdin, stdout, stderr)
+	case "share":
+		return runShare(args[1:], stdout, stderr)
 	case "sessions":
 		return runSessions(args[1:], stdout, stderr)
 	case "projects":
@@ -294,6 +296,10 @@ func usage(w io.Writer) {
                                          with the gh account <a> (default: gh's active account)
   engineroom roots [--json]                    list the roots
   engineroom root remove <name>                forget a root (nothing on disk changes)
+  engineroom share root [<folder>]             show or set this machine's share root (D-043)
+  engineroom share path [<project>] [--private|--public]
+                                         print the project's share folder, or one of its areas, making
+                                         them first when missing (default: the project this runs in)
   engineroom browse <root> [--json]            list the owner's repositories on GitHub, marking those here
   engineroom clone <root> <repository> [--category <c>]
                                          clone one into <root>/<repository> and register it

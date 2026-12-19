@@ -77,6 +77,15 @@ type Config struct {
 	// Hiding is for repositories, never registered projects: only the list of GitHub's
 	// repositories not here hides them; nothing is changed on GitHub or on disk.
 	Hidden []string `toml:"hidden,omitempty"`
+	// Share is where this machine keeps projects' share folders (docs/decisions.md D-043).
+	Share Share `toml:"share,omitempty"`
+}
+
+// Share is this machine's share root: a folder, usually one a sync service keeps the same on
+// every machine, under which each project's share folder mirrors the project's place under its
+// root. It is this machine's alone, because the same synced folder is at a different path on each.
+type Share struct {
+	Root string `toml:"root,omitempty"`
 }
 
 // IsHidden reports whether a root's repository is hidden from the list.

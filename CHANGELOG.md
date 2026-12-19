@@ -6,6 +6,17 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **A project's share folder**, for what work on it produces that is not code: documents, reports,
+  files to send. A project asks for one with `share = true` in its `engineroom.toml`; each machine
+  sets one share root (`engineroom share root <folder>`), usually a synced folder, and a project's
+  folder is its place under its root mirrored under it, with a `private` and a `public` area.
+  `engineroom share path [<project>] [--private|--public]` prints it for a session, making it
+  first when missing, and the project page's Share button opens it in Finder, asking for the
+  share root with a folder picker when there is none. The setup check reports a machine whose
+  projects have a share folder and no share root.
+
 ### Fixed
 
 - **A client listing GitHub through the engine is told the real reason a token is missing.** Over

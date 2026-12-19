@@ -438,6 +438,35 @@ func TestAppPage007(t *testing.T) {
 	}, nil)
 }
 
+// APP-PAGE-008: a project whose settings say share = true says so on its page, and one without
+// does not, so the Share button is offered only for the first. Fails if the page leaves the
+// share folder out, or claims one for a project whose settings say nothing of it.
+func TestAppPage008(t *testing.T) {
+	m := journey.NewMachine(t)
+	withShare, without := m.NewRepo("project-a"), m.NewRepo("project-b")
+	m.BeEngine("project-a", withShare, "project-b", without)
+	var first, second map[string]any
+
+	scenarios.Run(t, scenarios.AppPage008{
+		GivenAProjectWhoseSettingsSayItHasAShareFolderAndOneWhoseSettingsDoNot: func() {
+			mySettings(t, m, "project-a", "share = true\n")
+		},
+		WhenTheDeveloperOpensEachOnesPage: func() {
+			first, second = pageOf(t, m, "project-a"), pageOf(t, m, "project-b")
+		},
+		ThenTheFirstPageSaysItHasAShareFolder: func() {
+			if first["share"] != true {
+				t.Fatalf("project-a's page says share %v", first["share"])
+			}
+		},
+		AndTheSecondDoesNot: func() {
+			if second["share"] != nil {
+				t.Fatalf("project-b's page says share %v", second["share"])
+			}
+		},
+	}, nil)
+}
+
 // APP-LIST-003: the panel's GitHub line. The repositories list carries the project's repository on
 // GitHub, and a running session in a worktree whose branch GitHub has carries that branch's links.
 // Fails if either is missing, or points anywhere but acme/widget and feature-x.

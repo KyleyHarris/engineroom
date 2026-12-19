@@ -7,6 +7,7 @@
 // The format, every section optional:
 //
 //	reserve = ["20000-20099"]          # the ports this project owns on every machine
+//	share = true                       # the project has a share folder (D-043)
 //
 //	[ports]                            # the ports of the main clone, by name
 //	ui = 4100
@@ -134,6 +135,9 @@ type File struct {
 	// Tasks are a project's own named jobs beyond its stack, run in a checkout from the app or
 	// by Claude, such as copying a database for testing.
 	Tasks []Task
+	// Share is whether the project has a share folder, for what its work produces that is not
+	// code (docs/decisions.md D-043). Where the folder is, is the machine's to say.
+	Share bool
 	Has   map[string]bool
 }
 
@@ -171,6 +175,7 @@ func ReadFile(path string) (File, error) {
 		Secrets []string          `toml:"secrets"`
 		Links   map[string]string `toml:"links"`
 		Task    []Task            `toml:"task"`
+		Share   bool              `toml:"share"`
 	}
 	md, err := toml.DecodeFile(path, &raw)
 	if err != nil {
@@ -193,6 +198,10 @@ func ReadFile(path string) (File, error) {
 	f.Has["reserve"], f.Has["slot"], f.Has["render"] = md.IsDefined("reserve"), md.IsDefined("slot"), md.IsDefined("render")
 	f.Has["secrets"] = md.IsDefined("secrets")
 	f.Has["task"] = md.IsDefined("task")
+	// share is a key, not a section, but merges the same way: a developer's share = false
+	// overrides a repository's share = true, so Has records that it was written at all.
+	f.Has["share"] = md.IsDefined("share")
+	f.Share = raw.Share
 
 	for _, s := range raw.Reserve {
 		r, err := parseRange(s)

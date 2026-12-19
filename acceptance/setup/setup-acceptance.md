@@ -244,6 +244,23 @@ Scenario: Two copies of the menu bar app are reported, with how to keep one
   And the fix says how to remove either one
 ```
 
+### Feature: The share root
+
+<!-- intent: D-043 - a {project.lower} with a share folder needs this machine's {shareRoot.lower};
+     a machine set up without one, or whose synced folder has gone, is found by the check rather
+     than by the first {session.lower} that asks for the folder -->
+
+```gherkin
+@SETUP-CHECK-011 @status:proposed @persona:Developer
+Scenario: A {project.lower} with a share folder on a machine with no {shareRoot.lower} is reported, with how to set one
+  Given a registered {project.lower} whose settings say it has a share folder
+  And no {shareRoot.lower} is set on this machine
+  When the developer runs the setup check
+  Then the {shareRoot.lower} is marked missing, naming the {project.lower}
+  And the fix is the command that sets one
+  And once a {shareRoot.lower} is set, it is marked present
+```
+
 ### Feature: Reading the report
 
 <!-- intent: the check is for scripts and the skill as well as people: whether anything is missing

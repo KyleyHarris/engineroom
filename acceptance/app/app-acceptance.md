@@ -407,6 +407,18 @@ Scenario: A {project.lower} that is not on GitHub has no GitHub links
   Then neither the page nor its {checkout.lower} links to GitHub
 ```
 
+<!-- intent: the share folder is opened from the {project.lower}'s page, beside its folder, and
+     offered only where the {project.lower}'s settings say it has one (D-043) -->
+
+```gherkin
+@APP-PAGE-008 @status:proposed @persona:Developer
+Scenario: A {project.lower}'s page says whether it has a share folder
+  Given a {project.lower} whose settings say it has a share folder, and one whose settings do not
+  When the developer opens each one's page
+  Then the first page says it has a share folder
+  And the second does not
+```
+
 ### Feature: Asking Claude about what is open
 
 <!-- intent: one button opens a Claude session that already knows what was open (the project, the

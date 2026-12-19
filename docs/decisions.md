@@ -1293,3 +1293,52 @@ decision of the person running it, who keeps it awake when they need to, with a 
   and a section of the report that says nothing the person does not already know.
 - Checking only on the engine and not on a Mac used on its own: the engine's person decides its
   sleep as much as anyone.
+
+## D-043 A project's share folder lives under one share root per machine, mirroring its folder
+
+**Problem.** Work on a project produces material that is not code and does not belong in its
+repository: documents, reports, PDFs, replies to send. Left in a session's temporary folder it is
+out of reach from any other machine, and a developer away from the engine cannot open, attach or
+send it. A synced folder (a cloud drive that appears as a local folder on each machine) reaches
+every machine, but each session would have to know where it is, and nothing set it up on a new
+machine.
+
+**Decision.**
+
+- A project says it wants a share folder with `share = true` in its `engineroom.toml`. As for
+  every setting (D-013), the developer's settings decide and a repository's committed file only
+  recommends, so a repository the developer does not own needs nothing committed for it.
+- Each machine has one share root, a folder on that machine, in its configuration
+  (`[share] root`, outside every repository): `engineroom share root <folder>` sets it, and the
+  folder must exist. Nothing about it is shared between machines, because the same synced folder
+  is at a different path on each.
+- A project's share folder is its folder's place under its root, mirrored under the share root:
+  `<share root>/<root folder>/<project folder>`, so `~/src/owner-a/project-a` under the root
+  `~/src/owner-a` is `<share root>/owner-a/project-a`. A project in no root is
+  `<share root>/<project name>`. Every worktree of a project uses the project's one folder.
+- The share folder holds two areas: `private`, for the developer only, and `public`, for what the
+  developer may hand to someone else, so nothing confidential goes in it. engineroom makes and
+  opens the folders and never changes who can see them.
+- `engineroom share path <project> [--private | --public]` prints the folder, or one area, for a
+  session to write into. When the folder or its areas are missing it makes them first, as an
+  action with its commands shown and kept in the history; it never moves, renames or removes
+  anything already there.
+- On a client working through the engine, the share root is the client's own and the project's
+  place is read from the engine, so the client opens its own copy of the synced folder.
+- The project page has a Share button beside Finder for a project with `share = true`, also on a
+  client working through the engine. With no share root on the machine it asks for one with a
+  folder picker, then opens the folder in Finder. The setup check reports a machine whose
+  projects want a share folder while its share root is unset or missing.
+
+**Considered.**
+
+- A location per project in the machine's configuration: every project set by hand on every
+  machine, where one root and the folder layout already say where each goes.
+- Deriving the place from the project's GitHub owner and name: the same on every machine, but not
+  the layout the developer sees on disk, so the synced folder would read differently from it.
+- An environment variable in each session: wrong in a session started before the root was set,
+  and absent from a shell outside a session; the command answers the same everywhere.
+- Named subfolders inside the areas, declared by the project: what goes inside is the sessions'
+  and the developer's to organise.
+- Making the folders when the setting is read: a read that writes; they are made when the
+  developer or a session asks for the folder.

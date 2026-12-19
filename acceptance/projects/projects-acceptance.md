@@ -33,6 +33,15 @@ software should do.
 - A folder that is not a repository, or one already registered, never becomes a second entry.
 - Removing a {project.lower} forgets it and changes nothing on disk.
 
+> **As a** developer who works from more than one machine, **I want** what my work on a
+> {project.lower} produces that is not code (documents, reports, files to send) kept in one
+> folder per {project.lower} that every machine reaches, **so that** I can open, attach or send it
+> from wherever I am (D-043).
+
+- Each machine has one {shareRoot.lower}, a synced folder; a {project.lower}'s share folder mirrors the
+  {project.lower}'s place under its {root.lower}, and holds a private and a public area.
+- A {session.lower} finds the folder with one command, from any {checkout.lower}.
+
 ---
 
 ## Gherkin scenarios
@@ -282,4 +291,110 @@ Scenario: A folder in a {project.lower}'s {checkout.lower} is known as that {pro
   When the developer asks whether each of that {checkout.lower} and the other folder is a {project.lower}'s
   Then that {checkout.lower} is answered with the {project.lower}'s name and success
   And the other folder is answered with failure and nothing printed
+```
+
+### Feature: A {project.lower}'s share folder
+
+<!-- intent: a {project.lower}'s share folder is found the same way from every machine and every
+     {checkout.lower}: under the machine's one {shareRoot.lower}, at the place the {project.lower} has on
+     disk under its {root.lower}, with the two areas every share folder has (D-043) -->
+
+```gherkin
+@PROJ-SHARE-001 @status:proposed @persona:Developer
+Scenario: A {project.lower}'s share folder mirrors its place under its {root.lower}, and is made with its two areas
+  Given this machine's {shareRoot.lower} is the folder drive
+  And widget is in the {root.lower} folder owner-a, and its settings say it has a share folder
+  When the developer asks for widget's share folder
+  Then they are answered with drive/owner-a/widget
+  And that folder has been made with the areas private and public
+  And the command that made them is in the history
+```
+
+<!-- intent: a {session.lower} runs in any of a {project.lower}'s {checkout.lower}s, and the
+     {project.lower} has one share folder, never one per {checkout.lower} -->
+
+```gherkin
+@PROJ-SHARE-002 @status:proposed @persona:Developer
+Scenario: From any {checkout.lower}, the share folder of the {project.lower} it is in is the {project.lower}'s one folder
+  Given widget has a share folder and a second {checkout.lower}
+  When a {session.lower} in that {checkout.lower} asks for the share folder without naming a {project.lower}
+  Then it is answered with widget's share folder, the same as from its main clone
+  And asked for the public area, it is answered with that folder's public area
+```
+
+<!-- intent: asking is how a {session.lower} finds the folder, so it is asked often; asking again
+     must not touch what is there, nor fill the history with actions that did nothing -->
+
+```gherkin
+@PROJ-SHARE-003 @status:proposed @persona:Developer
+Scenario: Asking for a share folder that is there changes nothing in it
+  Given widget's share folder has been made, and a file is in its private area
+  When the developer asks for widget's share folder again
+  Then the file is there, unchanged
+  And nothing more is in the history
+```
+
+<!-- intent: the standing rule that a problem is reported with its fix; a folder made somewhere
+     else than the developer meant would be worse than none -->
+
+```gherkin
+@PROJ-SHARE-004 @status:proposed @persona:Developer
+Scenario: With no {shareRoot.lower} on this machine, the developer is told how to set one and nothing is made
+  Given no {shareRoot.lower} is set on this machine
+  And widget's settings say it has a share folder
+  When the developer asks for widget's share folder
+  Then they are told no {shareRoot.lower} is set, with the command that sets one
+  And no folder is made
+```
+
+<!-- intent: a {project.lower} has a share folder only when its settings say so; the developer's
+     settings decide, as for every setting (D-013) -->
+
+```gherkin
+@PROJ-SHARE-005 @status:proposed @persona:Developer
+Scenario: A {project.lower} whose settings do not say it has a share folder is not given one
+  Given this machine has a {shareRoot.lower}
+  And widget's settings say nothing of a share folder
+  When the developer asks for widget's share folder
+  Then they are told widget has no share folder, and the file to write share = true in
+  And no folder is made
+```
+
+<!-- intent: as D-013 - a repository's committed file only recommends; the developer can turn off
+     what a repository asks for -->
+
+```gherkin
+@PROJ-SHARE-006 @status:proposed @persona:Developer
+Scenario: The developer's settings decide whether a {project.lower} has a share folder over its repository's
+  Given this machine has a {shareRoot.lower}
+  And widget's repository recommends a share folder, and the developer's settings say share = false
+  When the developer asks for widget's share folder
+  Then they are told widget has no share folder
+  And no folder is made
+```
+
+<!-- intent: as PROJ-ROOT-002 - a mistyped {shareRoot.lower} is refused when it is set, not found out at
+     the first share -->
+
+```gherkin
+@PROJ-SHARE-007 @status:proposed @persona:Developer
+Scenario: A {shareRoot.lower} that is not a folder is refused
+  Given there is no folder at the path the developer names
+  When they set that path as this machine's {shareRoot.lower}
+  Then they are told the folder does not exist
+  And the {shareRoot.lower} is unchanged
+```
+
+<!-- intent: a {client.lower} working through the {engine.lower} has the {project.lower} there,
+     but its own copy of the synced folder here, at a path of its own; the share folder it opens
+     is its own -->
+
+```gherkin
+@PROJ-SHARE-008 @status:proposed @persona:Developer
+Scenario: On a {client.lower} working through the {engine.lower}, the share folder is under the {client.possessive} own {shareRoot.lower}
+  Given the {client.possessive} {shareRoot.lower} is the folder drive
+  And widget is on the {engine.lower}, in its {root.lower} folder owner-a, and its settings there say it has a share folder
+  When the developer on the {client.lower} asks for widget's share folder
+  Then they are answered with drive/owner-a/widget on the {client.lower}
+  And that folder has been made on the {client.lower} with its two areas
 ```

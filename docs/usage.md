@@ -359,6 +359,43 @@ account's token, so gh's active account is never switched. Cloning uses
 `git@github.com:<owner>/<repository>.git`; which SSH key reaches it is the machine's own git
 and SSH setup.
 
+### A project's share folder
+
+What work on a project produces that is not code (documents, reports, PDFs, replies to send)
+goes in the project's share folder, which every machine reaches when it is in a synced folder
+(docs/decisions.md D-043). A project asks for one in its `engineroom.toml`, in your settings or
+its repository's:
+
+```toml
+share = true
+```
+
+Each machine has one share root, its own setting, usually a folder a sync service keeps the same
+on every machine:
+
+```sh
+engineroom share root ~/synced/projects              # set it; the folder must exist
+engineroom share root                                # show it
+engineroom share path project-a                      # the project's share folder
+engineroom share path --public                       # the public area of the project this runs in
+```
+
+The share folder is the project's place under its root, mirrored under the share root: a project
+at `~/src/owner-a/project-a` under the root `~/src/owner-a` is `<share root>/owner-a/project-a`, and
+a project in no root is `<share root>/project-a`. Every worktree of a project uses the project's
+one folder. It has two areas: `private`, for you, and `public`, for what you may hand to someone
+else, so nothing confidential goes in it. engineroom never changes who can see either.
+
+`engineroom share path` prints the folder alone, so a session can write
+`"$(engineroom share path --public)/report.pdf"`. When the folder or an area is missing it makes
+them first, showing the command and keeping it in the history; asking again changes nothing, and
+nothing already in the folder is moved or removed. On a client working through the engine, the
+project's place comes from the engine and the folder is under the client's own share root.
+
+The project page's Share button, beside Finder, opens the folder; with no share root on the Mac it
+asks for one with a folder picker first, and a folder still to be made is made once you have seen
+its command and said yes.
+
 ### Working local
 
 On a client, the app's "Work local" button (or `f` in the interface, or `engineroom offline on`) takes
