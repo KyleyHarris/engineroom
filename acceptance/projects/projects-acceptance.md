@@ -200,6 +200,22 @@ Scenario: When GitHub cannot be read, the reason and the fix are shown
   And they are shown the command that signs the account in
 ```
 
+<!-- intent: a {client.lower} reads the {engine.possessive} GitHub over SSH, and in an SSH login on a
+     Mac the login keychain cannot be read, so an account signed in with its token there reads as
+     not signed in. Saying "not signed in" would be false, and its fix would put the token back
+     where SSH cannot read it; the fix keeps the token in gh's own file, which SSH can read -->
+
+```gherkin
+@PROJ-BROWSE-003 @status:proposed @persona:Developer
+Scenario: Outside the desktop login, a token that cannot be read is said to be so, with the fix that keeps it readable
+  Given a {root.lower} whose GitHub account has no token the program can read
+  And the program runs on the {engine.lower} outside the developer's desktop login, as it does over SSH
+  When the developer browses the {root.lower}
+  Then they are told the owner's repositories could not be listed because gh has no token for the account that this login can read
+  And they are told a token kept in the login keychain cannot be read over SSH
+  And they are shown the command that signs the account in with its token kept in gh's own file
+```
+
 ### Feature: Adding a repository from GitHub
 
 <!-- intent: a repository is added to engineroom by cloning it to a place and giving it a category,

@@ -248,13 +248,15 @@ func runGH(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 2
 	}
 	account, rest := args[1], args[2:]
-	token, err := exec.Command("gh", "auth", "token", "--user", account).Output()
-	if err != nil || len(token) == 0 {
-		fmt.Fprintf(stderr, "engineroom: gh is not signed in to the account %s on this machine. To fix it, run: gh auth login --hostname github.com\n", account)
+	// The token is read as every other GitHub read reads it, so a missing one is explained the
+	// same way here, outside the desktop login included (roots.Token).
+	token, p := roots.Token(account)
+	if p != nil {
+		fmt.Fprintf(stderr, "engineroom: %s\n", p.Error())
 		return 1
 	}
 	cmd := exec.Command("gh", rest...)
-	cmd.Env = append(os.Environ(), "GH_TOKEN="+string(trimNewline(token)))
+	cmd.Env = append(os.Environ(), "GH_TOKEN="+token)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, stdout, stderr
 	if err := cmd.Run(); err != nil {
 		var ee *exec.ExitError
@@ -265,11 +267,4 @@ func runGH(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return 0
-}
-
-func trimNewline(b []byte) []byte {
-	for len(b) > 0 && (b[len(b)-1] == '\n' || b[len(b)-1] == '\r') {
-		b = b[:len(b)-1]
-	}
-	return b
 }

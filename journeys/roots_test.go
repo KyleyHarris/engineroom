@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -191,6 +192,48 @@ func TestProjBrowse002(t *testing.T) {
 		},
 		AndTheyAreShownTheCommandThatSignsTheAccountIn: func() {
 			term.WaitFor("gh auth login --hostname github.com")
+		},
+	}, term0(&term))
+}
+
+// PROJ-BROWSE-003: outside the desktop login, an account whose token cannot be read is not called
+// "not signed in", and the fix keeps the token in gh's own file. Fails if the reason still says
+// "not signed in", leaves out the keychain, or the fix lacks --insecure-storage, which would put
+// the token back where an SSH login cannot read it.
+func TestProjBrowse003(t *testing.T) {
+	if runtime.GOOS != "darwin" {
+		t.Skip("the login keychain and the desktop login are a Mac's")
+	}
+	m := journey.NewMachine(t)
+	m.BeEngine()
+	m.FakeGitHub("account-a")
+	var term *termtest.Terminal
+
+	scenarios.Run(t, scenarios.ProjBrowse003{
+		GivenARootWhoseGitHubAccountHasNoTokenTheProgramCanRead: func() {
+			dir := rootDir(t, m, "owners")
+			if out, err := m.Run("engineroom", "root", "add", dir, "--owner", "owner-a", "--account", "account-b"); err != nil {
+				t.Fatalf("engineroom root add: %v\n%s", err, out)
+			}
+		},
+		AndTheProgramRunsOnTheEngineOutsideTheDevelopersDesktopLoginAsItDoesOverSSH: func() {
+			m.OutsideDesktopLogin()
+		},
+		WhenTheDeveloperBrowsesTheRoot: func() {
+			term = browseRoot(t, m)
+		},
+		ThenTheyAreToldTheOwnersRepositoriesCouldNotBeListedBecauseGhHasNoTokenForTheAccountThatThisLoginCanRead: func() {
+			term.WaitFor("could not be listed")
+			term.WaitFor("no token for the account account-b")
+			if strings.Contains(term.Screen(), "not signed in") {
+				t.Errorf("outside the desktop login the account is still called not signed in:\n%s", term.Screen())
+			}
+		},
+		AndTheyAreToldATokenKeptInTheLoginKeychainCannotBeReadOverSSH: func() {
+			term.WaitFor("login keychain")
+		},
+		AndTheyAreShownTheCommandThatSignsTheAccountInWithItsTokenKeptInGhsOwnFile: func() {
+			term.WaitFor("gh auth login --hostname github.com --insecure-storage")
 		},
 	}, term0(&term))
 }

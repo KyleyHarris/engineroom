@@ -23,6 +23,7 @@ import (
 
 	"github.com/KyleyHarris/engineroom/internal/action"
 	"github.com/KyleyHarris/engineroom/internal/config"
+	"github.com/KyleyHarris/engineroom/internal/desktop"
 	"github.com/KyleyHarris/engineroom/internal/shell"
 )
 
@@ -111,6 +112,25 @@ func (p *Problem) Error() string {
 	return p.Reason + " To fix it, run: " + p.Fix
 }
 
+// Token is account's token, from `gh auth token --user`, or why there is none, with its fix
+// (PROJ-BROWSE-002, 003). On a Mac outside the desktop login (an SSH login, which is how a client
+// reads the engine) gh cannot read a token kept in the login keychain, so an account signed in at
+// the screen reads as missing there. That case is not called "not signed in", which would be
+// false, and its fix signs in with the token kept in gh's own file, which an SSH login can read.
+func Token(account string) (string, *Problem) {
+	out, err := exec.Command("gh", "auth", "token", "--user", account).Output()
+	if t := strings.TrimSpace(string(out)); err == nil && t != "" {
+		return t, nil
+	}
+	if desktop.Outside() {
+		return "", &Problem{
+			Reason: fmt.Sprintf("gh has no token for the account %s that this login can read. This is not the desktop login (an SSH login is not), and a token kept in the login keychain cannot be read over SSH.", account),
+			Fix:    "gh auth login --hostname github.com --insecure-storage",
+		}
+	}
+	return "", &Problem{Reason: fmt.Sprintf("gh is not signed in to the account %s on this machine.", account), Fix: "gh auth login --hostname github.com"}
+}
+
 // RunGH runs gh as account and returns its standard output. A gh that is missing, an account
 // with no sign-in on this machine, or gh's own failure is a Problem naming the reason and, where
 // there is one, the fix (PROJ-BROWSE-002).
@@ -121,11 +141,11 @@ func RunGH(account string, args ...string) ([]byte, error) {
 	cmd := exec.Command("gh", args...)
 	cmd.Env = os.Environ()
 	if account != "" {
-		token, err := exec.Command("gh", "auth", "token", "--user", account).Output()
-		if err != nil || strings.TrimSpace(string(token)) == "" {
-			return nil, &Problem{Reason: fmt.Sprintf("gh is not signed in to the account %s on this machine.", account), Fix: "gh auth login --hostname github.com"}
+		token, p := Token(account)
+		if p != nil {
+			return nil, p
 		}
-		cmd.Env = append(cmd.Env, "GH_TOKEN="+strings.TrimSpace(string(token)))
+		cmd.Env = append(cmd.Env, "GH_TOKEN="+token)
 	}
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr

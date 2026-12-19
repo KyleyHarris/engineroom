@@ -6,6 +6,16 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **A client listing GitHub through the engine is told the real reason a token is missing.** Over
+  SSH, gh cannot read a token kept in the engine's login keychain, so an account signed in at the
+  engine's screen was reported as "not signed in", with a fix that put the token back where SSH
+  cannot read it. Outside the desktop login the reason now says the token cannot be read there,
+  and the fix signs in with `--insecure-storage`, keeping the token in gh's own file. The setup
+  guide lists this for the engine. In the terminal interface, a long reason is wrapped rather
+  than cut at the screen's edge.
+
 ## [0.2.2] - 2026-12-09
 
 ### Changed
