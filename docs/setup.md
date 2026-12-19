@@ -215,6 +215,18 @@ engineroom projects
 
 On a client, register its own copies too: they are what working locally opens.
 
+### A share root, for projects with a share folder
+
+A project whose settings say `share = true` has a share folder (docs/usage.md, D-043), kept under
+this machine's share root. Set it on every machine, to the same synced folder where there is one;
+the setup check reports a machine whose projects have a share folder and no share root:
+
+```sh
+engineroom share root ~/synced/projects
+```
+
+The Share button on a project's page asks for it with a folder picker when it is not set.
+
 ## The engine
 
 ```sh

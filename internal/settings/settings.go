@@ -98,6 +98,9 @@ type Project struct {
 	// Tasks are the project's own named jobs, and TaskDir the folder a task's ./file is in.
 	Tasks   []engineroomfile.Task
 	TaskDir string
+	// Share is whether the project has a share folder (D-043), and ShareFrom where that was said.
+	Share     bool
+	ShareFrom Source
 }
 
 // Load reads the developer's settings for a project and the recommendation in checkout, and
@@ -158,6 +161,8 @@ func Load(name, main, checkout string) (Project, error) {
 	p.Links = f.Links
 	f, _ = pick("task")
 	p.Tasks, p.TaskDir = f.Tasks, f.Dir
+	f, p.ShareFrom = pick("share")
+	p.Share = f.Share
 	return p, nil
 }
 

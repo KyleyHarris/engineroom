@@ -21,6 +21,7 @@ import (
 	"github.com/KyleyHarris/engineroom/internal/history"
 	"github.com/KyleyHarris/engineroom/internal/ops"
 	"github.com/KyleyHarris/engineroom/internal/roots"
+	"github.com/KyleyHarris/engineroom/internal/share"
 	"github.com/KyleyHarris/engineroom/internal/source"
 	"github.com/KyleyHarris/engineroom/internal/terminal"
 	"github.com/KyleyHarris/engineroom/internal/upgrade"
@@ -39,6 +40,7 @@ const apiUsage = `usage:
   engineroom api feed                            the same, as one line now and one on each change; a line in asks for a look now
   engineroom api repos                           every root's repositories, and projects in no root
   engineroom api project <name>                  one project's page: its settings and every checkout
+  engineroom api share <name>                    where the project's share folder is on this machine, and whether it has one
   engineroom api engine-version                  this machine's version and the engine's, which is behind, and the engine's machine name
   engineroom api machine                         this machine's version and its own name
   engineroom api plan <action>                   the commands an action would run, run nothing
@@ -99,6 +101,31 @@ func runAPI(args []string, stdout, stderr io.Writer) int {
 		return writeJSON(stdout, map[string]any{"sessions": list, "read": read, "where": src.Where()})
 	case "feed":
 		return apiFeed(cfg, args[1:], os.Stdin, stdout, stderr)
+	case "share":
+		if len(args) != 2 {
+			fmt.Fprintln(stderr, "usage: engineroom api share <project>")
+			return 2
+		}
+		// A client's answer is the engine's place for the project under the client's own share
+		// root (shareInfo), so the app opens this machine's copy of the synced folder.
+		in, err := shareInfo(ctx, cfg, args[1])
+		if err != nil {
+			return apiError(stdout, err)
+		}
+		// The app shows a folder that cannot be given with its reason, and a folder still to be
+		// made with the commands that would make it, before anything runs (CLAUDE.md: the program
+		// never hides what it does). They are this machine's: a client makes its own folder.
+		reply := struct {
+			share.Info
+			Problem string   `json:"problem,omitempty"`
+			Make    []string `json:"make,omitempty"`
+		}{Info: in}
+		if err := in.Ready(); err != nil {
+			reply.Problem = err.Error()
+		} else if plan, needed := in.Make("this machine"); needed {
+			reply.Make = plan.Lines()
+		}
+		return writeJSON(stdout, reply)
 	case "repos":
 		if r, remote := src.(source.Remote); remote {
 			// The engine lists its own roots and folders; its answer is passed on whole.

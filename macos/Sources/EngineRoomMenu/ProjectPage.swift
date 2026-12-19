@@ -351,6 +351,12 @@ struct CheckoutCard: View {
                         Button { store.showInFinder(checkout.path) } label: { Label("Finder", systemImage: "folder") }
                             .help("Show this folder in Finder")
                     }
+                    // The share folder is this Mac's own copy of a synced folder, so it is offered
+                    // on a client working through the engine too, where Finder is not (D-043).
+                    if project.share == true {
+                        Button { Task { await store.openShare(project.name) } } label: { Label("Share", systemImage: "folder.badge.person.crop") }
+                            .help("Open the project's share folder in Finder: private for you, public for what you may hand to others")
+                    }
                     Button { ask() } label: { Label("Ask Claude", systemImage: "sparkles") }
                         .help("A Claude session that knows this \(checkout.main ? "project" : "worktree"): say what you want done")
                 }

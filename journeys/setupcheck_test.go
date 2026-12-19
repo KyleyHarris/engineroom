@@ -135,7 +135,7 @@ var (
 	everyMachine = []string{"a valid configuration (every machine)", "a role (every machine)", "Zellij 0.45.0 or later (every machine)",
 		"git (every machine)", "OpenSSH (every machine)", "Claude Code (every machine)",
 		"engineroom's Claude Code plugin, with its hooks (every machine)", "at least one project registered (every machine)",
-		"one copy of the menu bar app (every machine)"}
+		"a share root, for the projects with a share folder (every machine)", "one copy of the menu bar app (every machine)"}
 	engineOnly = []string{"engineroom found by an SSH command (engine)", "the SSH server on (Remote Login) (engine)"}
 )
 
@@ -480,7 +480,7 @@ func TestSetupRead001(t *testing.T) {
 		},
 		WhenTheDeveloperRunsTheSetupCheck: func() { run = runCheck(t, m, &term) },
 		ThenItEndsWithSuccess: func() {
-			if run.exit != 0 || !strings.Contains(run.out, "Every item is present (13 checked)") {
+			if run.exit != 0 || !strings.Contains(run.out, "Every item is present (14 checked)") {
 				t.Fatalf("every item present: exit %d\n%s", run.exit, run.out)
 			}
 		},
@@ -488,7 +488,7 @@ func TestSetupRead001(t *testing.T) {
 			// The client's own copy of its project is forgotten: nothing to open when working locally.
 			m.WriteConfig(client)
 			again := runCheck(t, m, &term)
-			if again.exit != 1 || !strings.HasPrefix(itemLines(t, again.out, "at least one project registered"), "missing") || !strings.Contains(again.out, "1 of 13 items is missing") {
+			if again.exit != 1 || !strings.HasPrefix(itemLines(t, again.out, "at least one project registered"), "missing") || !strings.Contains(again.out, "1 of 14 items is missing") {
 				t.Fatalf("one item missing: exit %d\n%s", again.exit, again.out)
 			}
 		},
@@ -542,6 +542,50 @@ func TestSetupRead002(t *testing.T) {
 				if got := screen[it.Name+" ("+string(it.For)+")"]; got != want {
 					t.Fatalf("%q is %q on screen and %q as JSON", it.Name, got, want)
 				}
+			}
+		},
+	}, term0(&term))
+}
+
+// SETUP-CHECK-011: a project with a share folder and no share root on the machine is reported
+// missing, naming the project, with `engineroom share root <folder>` as the fix; once the root is
+// set, present. Fails if the item is present while nothing could be shared, leaves the project
+// unnamed, or stays missing once the root is set.
+func TestSetupCheck011(t *testing.T) {
+	m := journey.NewMachine(t)
+	clone := m.NewRepo("widget")
+	var term *termtest.Terminal
+	var run checkRun
+	scenarios.Run(t, scenarios.SetupCheck011{
+		GivenARegisteredProjectWhoseSettingsSayItHasAShareFolder: func() {
+			m.BeEngine("widget", clone)
+			standInClaude(t, m)
+			mySettings(t, m, "widget", "share = true\n")
+		},
+		AndNoShareRootIsSetOnThisMachine: func() {},
+		WhenTheDeveloperRunsTheSetupCheck: func() {
+			run = runCheck(t, m, &term)
+		},
+		ThenTheShareRootIsMarkedMissingNamingTheProject: func() {
+			lines := itemLines(t, run.out, "a share root")
+			if !strings.HasPrefix(lines, "missing") || !strings.Contains(lines, "widget has a share folder") {
+				t.Fatalf("the share root item:\n%s", lines)
+			}
+		},
+		AndTheFixIsTheCommandThatSetsOne: func() {
+			if lines := itemLines(t, run.out, "a share root"); !strings.Contains(lines, "engineroom share root <folder>") {
+				t.Fatalf("the share root item has no fix:\n%s", lines)
+			}
+		},
+		AndOnceAShareRootIsSetItIsMarkedPresent: func() {
+			drive := filepath.Join(m.Home, "drive")
+			if err := os.MkdirAll(drive, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			setShareRoot(t, m, drive)
+			run = runCheck(t, m, &term)
+			if lines := itemLines(t, run.out, "a share root"); !strings.HasPrefix(lines, "present") || !strings.Contains(lines, drive) {
+				t.Fatalf("with the share root set, the item:\n%s", lines)
 			}
 		},
 	}, term0(&term))

@@ -27,6 +27,7 @@ import (
 	"github.com/KyleyHarris/engineroom/internal/action"
 	"github.com/KyleyHarris/engineroom/internal/config"
 	"github.com/KyleyHarris/engineroom/internal/paths"
+	"github.com/KyleyHarris/engineroom/internal/settings"
 	"github.com/KyleyHarris/engineroom/internal/shell"
 	"github.com/KyleyHarris/engineroom/internal/source"
 	"github.com/KyleyHarris/engineroom/internal/zj"
@@ -103,6 +104,7 @@ func Check(ctx context.Context) Report {
 		func() Item { return claudeItem(ctx) },
 		func() Item { return pluginItem(ctx) },
 		func() Item { return projectItem(r.Config, cfg, valid) },
+		func() Item { return shareItem(r.Config, cfg, valid) },
 	}
 	if runtime.GOOS == "darwin" {
 		checks = append(checks, appCopiesItem)
@@ -350,6 +352,37 @@ func projectItem(file string, cfg *config.Config, valid bool) Item {
 		it.Found, it.Fix = "none registered", fix
 	default:
 		it.Present, it.Found = true, fmt.Sprintf("%d registered", len(cfg.Projects))
+	}
+	return it
+}
+
+// shareItem is this machine's share root, which a registered project with a share folder needs
+// (D-043). A machine none of whose projects has one needs no root, so the item is present and
+// says it is not needed; one that needs it is missing while the root is unset or is not a folder
+// here (a synced folder whose sync has stopped, or that moved).
+func shareItem(file string, cfg *config.Config, valid bool) Item {
+	it := Item{Name: "a share root, for the projects with a share folder", For: Every, Checked: "read [share] root in " + file + ", and share = true in each project's settings"}
+	if !valid {
+		it.Found, it.Fix = "not read: the configuration is not valid", "correct the configuration"
+		return it
+	}
+	var want []string
+	for _, p := range cfg.Projects {
+		if sp, err := settings.Load(p.Name, p.Path, p.Path); err == nil && sp.Share {
+			want = append(want, p.Name)
+		}
+	}
+	switch {
+	case len(want) == 0:
+		it.Present, it.Found = true, "not needed: no project has a share folder"
+	case cfg.Share.Root == "":
+		it.Found, it.Fix = "none set, and "+strings.Join(want, ", ")+" has a share folder", "engineroom share root <folder>"
+	default:
+		if st, err := os.Stat(cfg.Share.Root); err != nil || !st.IsDir() {
+			it.Found, it.Fix = cfg.Share.Root+" is not a folder on this machine", "if it is a synced folder, check its sync is running; or engineroom share root <folder>"
+		} else {
+			it.Present, it.Found = true, cfg.Share.Root
+		}
 	}
 	return it
 }

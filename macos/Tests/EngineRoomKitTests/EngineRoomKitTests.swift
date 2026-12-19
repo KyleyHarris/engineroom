@@ -784,4 +784,26 @@ final class EngineRoomKitTests: XCTestCase {
         XCTAssertNil(r.items[1].runnableFix(workingLocal: false))
         XCTAssertNil(r.items[0].runnableFix(workingLocal: false))
     }
+
+    /// D-043: `engineroom api share` as the program writes it, a folder still to be made with its
+    /// commands, and one with no share root on this Mac. Fails if a field the Share button decides by
+    /// (root, problem, make, folder) is renamed on either side and silently reads as nil.
+    func testShareInfoDecodes() throws {
+        let toMake = try JSONDecoder().decode(ShareInfo.self, from: Data("""
+        {"project":"project-a","share":true,"place":"owner-a/project-a","root":"/d","folder":"/d/owner-a/project-a",
+         "settings":"/s/projects/project-a/engineroom.toml","make":["mkdir -p /d/owner-a/project-a/private /d/owner-a/project-a/public"]}
+        """.utf8))
+        XCTAssertEqual(toMake.folder, "/d/owner-a/project-a")
+        XCTAssertEqual(toMake.make, ["mkdir -p /d/owner-a/project-a/private /d/owner-a/project-a/public"])
+        XCTAssertNil(toMake.problem)
+        let noRoot = try JSONDecoder().decode(ShareInfo.self, from: Data("""
+        {"project":"project-a","share":true,"place":"owner-a/project-a","settings":"/s","problem":"no share root is set on this machine."}
+        """.utf8))
+        XCTAssertNil(noRoot.root)
+        XCTAssertEqual(noRoot.problem, "no share root is set on this machine.")
+        let page = try JSONDecoder().decode(ProjectPage.self, from: Data("""
+        {"name":"project-a","path":"/x","checkout":"~/x","settings":"~/s","slots":0,"scripts":[],"share":true,"checkouts":[]}
+        """.utf8))
+        XCTAssertEqual(page.share, true)
+    }
 }

@@ -124,7 +124,8 @@ func names(r Report) map[For][]string {
 }
 
 var everyItem = []string{"a valid configuration", "a role", "Zellij 0.45.0 or later", "git", "OpenSSH", "Claude Code",
-	"engineroom's Claude Code plugin, with its hooks", "at least one project registered", "one copy of the menu bar app"}
+	"engineroom's Claude Code plugin, with its hooks", "at least one project registered", "a share root, for the projects with a share folder",
+	"one copy of the menu bar app"}
 
 // SETUP-CHECK-001, 002, 005 at the package: each role gets every item every machine needs and its
 // own, never the other role's, and no role gets the shared items with the role reported missing and

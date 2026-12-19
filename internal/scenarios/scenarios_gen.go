@@ -28,6 +28,7 @@ var Fields = map[string][]string{
 	"AppPage005":      {"GivenAProjectWhoseOriginIsTheGitHubRepositoryAcmeWidget", "WhenTheDeveloperOpensItsPage", "ThenThePageLinksToTheCodeTheIssuesAndThePullRequestsOfAcmeWidgetOnGitHub"},
 	"AppPage006":      {"GivenAProjectOnGitHubWithACheckoutOnTheBranchFeatureXSentToGitHub", "AndACheckoutOnTheBranchLocalOnlyWhichGitHubDoesNotHave", "WhenTheDeveloperOpensTheProjectSPage", "ThenTheCheckoutOnFeatureXLinksToThatBranchsCodeAndItsPullRequestsOnGitHub", "AndTheCheckoutOnLocalOnlyHasNoGitHubLinks"},
 	"AppPage007":      {"GivenAProjectWithNoOrigin", "WhenTheDeveloperOpensItsPage", "ThenNeitherThePageNorItsCheckoutLinksToGitHub"},
+	"AppPage008":      {"GivenAProjectWhoseSettingsSayItHasAShareFolderAndOneWhoseSettingsDoNot", "WhenTheDeveloperOpensEachOnesPage", "ThenTheFirstPageSaysItHasAShareFolder", "AndTheSecondDoesNot"},
 	"AppPreview001":   {"GivenTheOwnerOfARootHasNoRepositoryCalledGadget", "WhenTheDeveloperAsksTheAppToCreateGadget", "ThenTheCommandsItWouldRunAreShownInOrder", "AndNoFolderIsMadeAndNothingIsCreatedOnGitHub"},
 	"AppRepos001":     {"GivenARootWhoseOwnerHasOneRepositoryOnGitHubThatIsNotHere", "AndOneClonedInTheRootAndRegisteredInTheCategoryTools", "AndAGitRepositoryInTheFolderOfTheRootThatIsNotRegistered", "WhenTheAppListsTheRepositories", "ThenEachIsListedUnderTheRoot", "AndTheyAreMarkedOnGitHubButNotHereRegisteredInToolsAndHereButNotRegistered"},
 	"AppRepos002":     {"GivenAGitRepositoryInTheFolderOfARootThatIsNotRegistered", "WhenTheDeveloperRegistersItFromTheAppInTheCategoryTools", "ThenItIsAProjectInTheCategoryTools", "AndTheCommandThatRegisteredItIsInTheHistory"},
@@ -141,6 +142,14 @@ var Fields = map[string][]string{
 	"ProjRemove001":   {"GivenAProjectIsRegistered", "WhenTheDeveloperRemovesIt", "ThenItIsNoLongerListedAmongTheRegisteredProjects", "AndItsFolderAndEverythingInItAreUnchanged"},
 	"ProjRoot001":     {"GivenAFolderOnTheEngineMeantForOneGitHubOwnersRepositories", "WhenTheDeveloperRegistersItAsARootForThatOwnerWithTheGitHubAccountThatListsIt", "ThenItIsListedAmongTheRootsWithItsFolderItsOwnerAndItsAccount"},
 	"ProjRoot002":     {"GivenThereIsNoFolderAtThePathTheDeveloperNames", "WhenTheDeveloperRegistersThatPathAsARoot", "ThenTheyAreToldTheFolderDoesNotExist", "AndNoRootIsRegistered"},
+	"ProjShare001":    {"GivenThisMachinesShareRootIsTheFolderDrive", "AndWidgetIsInTheRootFolderOwnerAAndItsSettingsSayItHasAShareFolder", "WhenTheDeveloperAsksForWidgetsShareFolder", "ThenTheyAreAnsweredWithDriveOwnerAWidget", "AndThatFolderHasBeenMadeWithTheAreasPrivateAndPublic", "AndTheCommandThatMadeThemIsInTheHistory"},
+	"ProjShare002":    {"GivenWidgetHasAShareFolderAndASecondCheckout", "WhenASessionInThatCheckoutAsksForTheShareFolderWithoutNamingAProject", "ThenItIsAnsweredWithWidgetsShareFolderTheSameAsFromItsMainClone", "AndAskedForThePublicAreaItIsAnsweredWithThatFoldersPublicArea"},
+	"ProjShare003":    {"GivenWidgetsShareFolderHasBeenMadeAndAFileIsInItsPrivateArea", "WhenTheDeveloperAsksForWidgetsShareFolderAgain", "ThenTheFileIsThereUnchanged", "AndNothingMoreIsInTheHistory"},
+	"ProjShare004":    {"GivenNoShareRootIsSetOnThisMachine", "AndWidgetsSettingsSayItHasAShareFolder", "WhenTheDeveloperAsksForWidgetsShareFolder", "ThenTheyAreToldNoShareRootIsSetWithTheCommandThatSetsOne", "AndNoFolderIsMade"},
+	"ProjShare005":    {"GivenThisMachineHasAShareRoot", "AndWidgetsSettingsSayNothingOfAShareFolder", "WhenTheDeveloperAsksForWidgetsShareFolder", "ThenTheyAreToldWidgetHasNoShareFolderAndTheFileToWriteShareTrueIn", "AndNoFolderIsMade"},
+	"ProjShare006":    {"GivenThisMachineHasAShareRoot", "AndWidgetsRepositoryRecommendsAShareFolderAndTheDevelopersSettingsSayShareFalse", "WhenTheDeveloperAsksForWidgetsShareFolder", "ThenTheyAreToldWidgetHasNoShareFolder", "AndNoFolderIsMade"},
+	"ProjShare007":    {"GivenThereIsNoFolderAtThePathTheDeveloperNames", "WhenTheySetThatPathAsThisMachinesShareRoot", "ThenTheyAreToldTheFolderDoesNotExist", "AndTheShareRootIsUnchanged"},
+	"ProjShare008":    {"GivenTheClientsShareRootIsTheFolderDrive", "AndWidgetIsOnTheEngineInItsRootFolderOwnerAAndItsSettingsThereSayItHasAShareFolder", "WhenTheDeveloperOnTheClientAsksForWidgetsShareFolder", "ThenTheyAreAnsweredWithDriveOwnerAWidgetOnTheClient", "AndThatFolderHasBeenMadeOnTheClientWithItsTwoAreas"},
 	"SessBack001":     {"GivenASessionWithALayoutOfItsOwnEndedBecauseTheEngineRestarted", "WhenTheDeveloperStartsItAgain", "ThenItOpensWithTheCurrentStandardLayout", "AndNotWithTheTabsAndPanesItHad"},
 	"SessBack002":     {"GivenASessionEndedBecauseTheEngineRestarted", "WhenTheDeveloperStartsItAgain", "ThenClaudeCodeContinuesTheConversationItWasHaving", "AndANewEmptyConversationIsNotStartedInItsPlace"},
 	"SessBack003":     {"GivenASessionWithALayoutOfItsOwnIsRunning", "WhenTheDeveloperRestartsItFromTheApp", "ThenItRunsWithTheCurrentStandardLayout", "AndClaudeCodeContinuesTheConversationItWasHaving"},
@@ -178,6 +187,7 @@ var Fields = map[string][]string{
 	"SetupCheck008":   {"GivenThisMachineIsAClient", "AndTheEngineSHostKeyHasChanged", "WhenTheDeveloperRunsTheSetupCheck", "ThenTheEngineIsMarkedMissingSaidAsAChangedHostKeyWithWhatToDo"},
 	"SetupCheck009":   {"GivenThisMachineIsAClient", "AndTheSSHConfigurationEditorUsesHasNoEntryForTheEngine", "WhenTheDeveloperRunsTheSetupCheck", "ThenTheEngineSNameIsMarkedMissingForEditorNamingTheFileEditorReads"},
 	"SetupCheck010":   {"GivenTheMenuBarAppIsInstalledBothFromACloneAndByHomebrew", "WhenTheDeveloperRunsTheSetupCheck", "ThenTheAppIsMarkedMissingAsTwoCopiesNamingBoth", "AndTheFixSaysHowToRemoveEitherOne"},
+	"SetupCheck011":   {"GivenARegisteredProjectWhoseSettingsSayItHasAShareFolder", "AndNoShareRootIsSetOnThisMachine", "WhenTheDeveloperRunsTheSetupCheck", "ThenTheShareRootIsMarkedMissingNamingTheProject", "AndTheFixIsTheCommandThatSetsOne", "AndOnceAShareRootIsSetItIsMarkedPresent"},
 	"SetupLocal001":   {"GivenThisMachinesRoleIsLocal", "WhenTheDeveloperRunsTheSetupCheck", "ThenEveryItemEveryMachineNeedsIsListedEachMarkedPresentOrMissing", "AndNoItemOnlyTheEngineNeedsIsListed", "AndNoItemAClientNeedsIsListed"},
 	"SetupLocal002":   {"GivenThisMachineIsTheEngineWithAProjectRegistered", "WhenTheDeveloperSetsThisMachinesRoleToLocal", "ThenTheRoleShownIsLocal", "AndTheProjectIsStillRegistered", "AndWhenTheDeveloperSetsTheRoleToTheEngineAgainTheRoleShownIsTheEngine"},
 	"SetupLocal003":   {"GivenThisMachinesRoleIsLocal", "WhenTheDeveloperChoosesTheEngineAsThisMacsRoleInTheAppsSettings", "ThenTheRoleSavedIsTheEngine", "AndWhenTheDeveloperChoosesThisMacOnlyTheRoleSavedIsLocal", "AndChoosingAClientThereIsRefusedNamingTheCommandThatSetsIt"},
@@ -1015,6 +1025,40 @@ func (s AppPage007) Scenario() Scenario {
 			{Text: "Given a {project.lower} with no origin", Display: "Given a project with no origin", Fn: s.GivenAProjectWithNoOrigin},
 			{Text: "When the developer opens its page", Display: "When the developer opens its page", Fn: s.WhenTheDeveloperOpensItsPage},
 			{Text: "Then neither the page nor its {checkout.lower} links to GitHub", Display: "Then neither the page nor its worktree links to GitHub", Fn: s.ThenNeitherThePageNorItsCheckoutLinksToGitHub},
+		},
+	}
+}
+
+// AppPage008 is APP-PAGE-008: A project's page says whether it has a share folder
+//
+// Intent: the share folder is opened from the {project.lower}'s page, beside its folder, and offered only where the {project.lower}'s settings say it has one (D-043)
+// Source: acceptance/app/app-acceptance.md
+type AppPage008 struct {
+	// Given a project whose settings say it has a share folder, and one whose settings do not
+	GivenAProjectWhoseSettingsSayItHasAShareFolderAndOneWhoseSettingsDoNot func()
+	// When the developer opens each one's page
+	WhenTheDeveloperOpensEachOnesPage func()
+	// Then the first page says it has a share folder
+	ThenTheFirstPageSaysItHasAShareFolder func()
+	// And the second does not
+	AndTheSecondDoesNot func()
+}
+
+// Scenario describes APP-PAGE-008 with the clause functions this journey supplied.
+func (s AppPage008) Scenario() Scenario {
+	return Scenario{
+		ID:      "APP-PAGE-008",
+		Title:   "A project's page says whether it has a share folder",
+		Feature: "A repository's page",
+		Status:  "proposed",
+		Persona: "Developer",
+		Intent:  "the share folder is opened from the {project.lower}'s page, beside its folder, and offered only where the {project.lower}'s settings say it has one (D-043)",
+		Source:  "acceptance/app/app-acceptance.md",
+		Steps: []Step{
+			{Text: "Given a {project.lower} whose settings say it has a share folder, and one whose settings do not", Display: "Given a project whose settings say it has a share folder, and one whose settings do not", Fn: s.GivenAProjectWhoseSettingsSayItHasAShareFolderAndOneWhoseSettingsDoNot},
+			{Text: "When the developer opens each one's page", Display: "When the developer opens each one's page", Fn: s.WhenTheDeveloperOpensEachOnesPage},
+			{Text: "Then the first page says it has a share folder", Display: "Then the first page says it has a share folder", Fn: s.ThenTheFirstPageSaysItHasAShareFolder},
+			{Text: "And the second does not", Display: "And the second does not", Fn: s.AndTheSecondDoesNot},
 		},
 	}
 }
@@ -4951,6 +4995,296 @@ func (s ProjRoot002) Scenario() Scenario {
 	}
 }
 
+// ProjShare001 is PROJ-SHARE-001: A project's share folder mirrors its place under its root, and is made with its two areas
+//
+// Intent: a {project.lower}'s share folder is found the same way from every machine and every {checkout.lower}: under the machine's one {shareRoot.lower}, at the place the {project.lower} has on disk under its {root.lower}, with the two areas every share folder has (D-043)
+// Source: acceptance/projects/projects-acceptance.md
+type ProjShare001 struct {
+	// Given this machine's share root is the folder drive
+	GivenThisMachinesShareRootIsTheFolderDrive func()
+	// And widget is in the root folder owner-a, and its settings say it has a share folder
+	AndWidgetIsInTheRootFolderOwnerAAndItsSettingsSayItHasAShareFolder func()
+	// When the developer asks for widget's share folder
+	WhenTheDeveloperAsksForWidgetsShareFolder func()
+	// Then they are answered with drive/owner-a/widget
+	ThenTheyAreAnsweredWithDriveOwnerAWidget func()
+	// And that folder has been made with the areas private and public
+	AndThatFolderHasBeenMadeWithTheAreasPrivateAndPublic func()
+	// And the command that made them is in the history
+	AndTheCommandThatMadeThemIsInTheHistory func()
+}
+
+// Scenario describes PROJ-SHARE-001 with the clause functions this journey supplied.
+func (s ProjShare001) Scenario() Scenario {
+	return Scenario{
+		ID:      "PROJ-SHARE-001",
+		Title:   "A project's share folder mirrors its place under its root, and is made with its two areas",
+		Feature: "A {project.lower}'s share folder",
+		Status:  "proposed",
+		Persona: "Developer",
+		Intent:  "a {project.lower}'s share folder is found the same way from every machine and every {checkout.lower}: under the machine's one {shareRoot.lower}, at the place the {project.lower} has on disk under its {root.lower}, with the two areas every share folder has (D-043)",
+		Source:  "acceptance/projects/projects-acceptance.md",
+		Steps: []Step{
+			{Text: "Given this machine's {shareRoot.lower} is the folder drive", Display: "Given this machine's share root is the folder drive", Fn: s.GivenThisMachinesShareRootIsTheFolderDrive},
+			{Text: "And widget is in the {root.lower} folder owner-a, and its settings say it has a share folder", Display: "And widget is in the root folder owner-a, and its settings say it has a share folder", Fn: s.AndWidgetIsInTheRootFolderOwnerAAndItsSettingsSayItHasAShareFolder},
+			{Text: "When the developer asks for widget's share folder", Display: "When the developer asks for widget's share folder", Fn: s.WhenTheDeveloperAsksForWidgetsShareFolder},
+			{Text: "Then they are answered with drive/owner-a/widget", Display: "Then they are answered with drive/owner-a/widget", Fn: s.ThenTheyAreAnsweredWithDriveOwnerAWidget},
+			{Text: "And that folder has been made with the areas private and public", Display: "And that folder has been made with the areas private and public", Fn: s.AndThatFolderHasBeenMadeWithTheAreasPrivateAndPublic},
+			{Text: "And the command that made them is in the history", Display: "And the command that made them is in the history", Fn: s.AndTheCommandThatMadeThemIsInTheHistory},
+		},
+	}
+}
+
+// ProjShare002 is PROJ-SHARE-002: From any worktree, the share folder of the project it is in is the project's one folder
+//
+// Intent: a {session.lower} runs in any of a {project.lower}'s {checkout.lower}s, and the {project.lower} has one share folder, never one per {checkout.lower}
+// Source: acceptance/projects/projects-acceptance.md
+type ProjShare002 struct {
+	// Given widget has a share folder and a second worktree
+	GivenWidgetHasAShareFolderAndASecondCheckout func()
+	// When a session in that worktree asks for the share folder without naming a project
+	WhenASessionInThatCheckoutAsksForTheShareFolderWithoutNamingAProject func()
+	// Then it is answered with widget's share folder, the same as from its main clone
+	ThenItIsAnsweredWithWidgetsShareFolderTheSameAsFromItsMainClone func()
+	// And asked for the public area, it is answered with that folder's public area
+	AndAskedForThePublicAreaItIsAnsweredWithThatFoldersPublicArea func()
+}
+
+// Scenario describes PROJ-SHARE-002 with the clause functions this journey supplied.
+func (s ProjShare002) Scenario() Scenario {
+	return Scenario{
+		ID:      "PROJ-SHARE-002",
+		Title:   "From any worktree, the share folder of the project it is in is the project's one folder",
+		Feature: "A {project.lower}'s share folder",
+		Status:  "proposed",
+		Persona: "Developer",
+		Intent:  "a {session.lower} runs in any of a {project.lower}'s {checkout.lower}s, and the {project.lower} has one share folder, never one per {checkout.lower}",
+		Source:  "acceptance/projects/projects-acceptance.md",
+		Steps: []Step{
+			{Text: "Given widget has a share folder and a second {checkout.lower}", Display: "Given widget has a share folder and a second worktree", Fn: s.GivenWidgetHasAShareFolderAndASecondCheckout},
+			{Text: "When a {session.lower} in that {checkout.lower} asks for the share folder without naming a {project.lower}", Display: "When a session in that worktree asks for the share folder without naming a project", Fn: s.WhenASessionInThatCheckoutAsksForTheShareFolderWithoutNamingAProject},
+			{Text: "Then it is answered with widget's share folder, the same as from its main clone", Display: "Then it is answered with widget's share folder, the same as from its main clone", Fn: s.ThenItIsAnsweredWithWidgetsShareFolderTheSameAsFromItsMainClone},
+			{Text: "And asked for the public area, it is answered with that folder's public area", Display: "And asked for the public area, it is answered with that folder's public area", Fn: s.AndAskedForThePublicAreaItIsAnsweredWithThatFoldersPublicArea},
+		},
+	}
+}
+
+// ProjShare003 is PROJ-SHARE-003: Asking for a share folder that is there changes nothing in it
+//
+// Intent: asking is how a {session.lower} finds the folder, so it is asked often; asking again must not touch what is there, nor fill the history with actions that did nothing
+// Source: acceptance/projects/projects-acceptance.md
+type ProjShare003 struct {
+	// Given widget's share folder has been made, and a file is in its private area
+	GivenWidgetsShareFolderHasBeenMadeAndAFileIsInItsPrivateArea func()
+	// When the developer asks for widget's share folder again
+	WhenTheDeveloperAsksForWidgetsShareFolderAgain func()
+	// Then the file is there, unchanged
+	ThenTheFileIsThereUnchanged func()
+	// And nothing more is in the history
+	AndNothingMoreIsInTheHistory func()
+}
+
+// Scenario describes PROJ-SHARE-003 with the clause functions this journey supplied.
+func (s ProjShare003) Scenario() Scenario {
+	return Scenario{
+		ID:      "PROJ-SHARE-003",
+		Title:   "Asking for a share folder that is there changes nothing in it",
+		Feature: "A {project.lower}'s share folder",
+		Status:  "proposed",
+		Persona: "Developer",
+		Intent:  "asking is how a {session.lower} finds the folder, so it is asked often; asking again must not touch what is there, nor fill the history with actions that did nothing",
+		Source:  "acceptance/projects/projects-acceptance.md",
+		Steps: []Step{
+			{Text: "Given widget's share folder has been made, and a file is in its private area", Display: "Given widget's share folder has been made, and a file is in its private area", Fn: s.GivenWidgetsShareFolderHasBeenMadeAndAFileIsInItsPrivateArea},
+			{Text: "When the developer asks for widget's share folder again", Display: "When the developer asks for widget's share folder again", Fn: s.WhenTheDeveloperAsksForWidgetsShareFolderAgain},
+			{Text: "Then the file is there, unchanged", Display: "Then the file is there, unchanged", Fn: s.ThenTheFileIsThereUnchanged},
+			{Text: "And nothing more is in the history", Display: "And nothing more is in the history", Fn: s.AndNothingMoreIsInTheHistory},
+		},
+	}
+}
+
+// ProjShare004 is PROJ-SHARE-004: With no share root on this machine, the developer is told how to set one and nothing is made
+//
+// Intent: the standing rule that a problem is reported with its fix; a folder made somewhere else than the developer meant would be worse than none
+// Source: acceptance/projects/projects-acceptance.md
+type ProjShare004 struct {
+	// Given no share root is set on this machine
+	GivenNoShareRootIsSetOnThisMachine func()
+	// And widget's settings say it has a share folder
+	AndWidgetsSettingsSayItHasAShareFolder func()
+	// When the developer asks for widget's share folder
+	WhenTheDeveloperAsksForWidgetsShareFolder func()
+	// Then they are told no share root is set, with the command that sets one
+	ThenTheyAreToldNoShareRootIsSetWithTheCommandThatSetsOne func()
+	// And no folder is made
+	AndNoFolderIsMade func()
+}
+
+// Scenario describes PROJ-SHARE-004 with the clause functions this journey supplied.
+func (s ProjShare004) Scenario() Scenario {
+	return Scenario{
+		ID:      "PROJ-SHARE-004",
+		Title:   "With no share root on this machine, the developer is told how to set one and nothing is made",
+		Feature: "A {project.lower}'s share folder",
+		Status:  "proposed",
+		Persona: "Developer",
+		Intent:  "the standing rule that a problem is reported with its fix; a folder made somewhere else than the developer meant would be worse than none",
+		Source:  "acceptance/projects/projects-acceptance.md",
+		Steps: []Step{
+			{Text: "Given no {shareRoot.lower} is set on this machine", Display: "Given no share root is set on this machine", Fn: s.GivenNoShareRootIsSetOnThisMachine},
+			{Text: "And widget's settings say it has a share folder", Display: "And widget's settings say it has a share folder", Fn: s.AndWidgetsSettingsSayItHasAShareFolder},
+			{Text: "When the developer asks for widget's share folder", Display: "When the developer asks for widget's share folder", Fn: s.WhenTheDeveloperAsksForWidgetsShareFolder},
+			{Text: "Then they are told no {shareRoot.lower} is set, with the command that sets one", Display: "Then they are told no share root is set, with the command that sets one", Fn: s.ThenTheyAreToldNoShareRootIsSetWithTheCommandThatSetsOne},
+			{Text: "And no folder is made", Display: "And no folder is made", Fn: s.AndNoFolderIsMade},
+		},
+	}
+}
+
+// ProjShare005 is PROJ-SHARE-005: A project whose settings do not say it has a share folder is not given one
+//
+// Intent: a {project.lower} has a share folder only when its settings say so; the developer's settings decide, as for every setting (D-013)
+// Source: acceptance/projects/projects-acceptance.md
+type ProjShare005 struct {
+	// Given this machine has a share root
+	GivenThisMachineHasAShareRoot func()
+	// And widget's settings say nothing of a share folder
+	AndWidgetsSettingsSayNothingOfAShareFolder func()
+	// When the developer asks for widget's share folder
+	WhenTheDeveloperAsksForWidgetsShareFolder func()
+	// Then they are told widget has no share folder, and the file to write share = true in
+	ThenTheyAreToldWidgetHasNoShareFolderAndTheFileToWriteShareTrueIn func()
+	// And no folder is made
+	AndNoFolderIsMade func()
+}
+
+// Scenario describes PROJ-SHARE-005 with the clause functions this journey supplied.
+func (s ProjShare005) Scenario() Scenario {
+	return Scenario{
+		ID:      "PROJ-SHARE-005",
+		Title:   "A project whose settings do not say it has a share folder is not given one",
+		Feature: "A {project.lower}'s share folder",
+		Status:  "proposed",
+		Persona: "Developer",
+		Intent:  "a {project.lower} has a share folder only when its settings say so; the developer's settings decide, as for every setting (D-013)",
+		Source:  "acceptance/projects/projects-acceptance.md",
+		Steps: []Step{
+			{Text: "Given this machine has a {shareRoot.lower}", Display: "Given this machine has a share root", Fn: s.GivenThisMachineHasAShareRoot},
+			{Text: "And widget's settings say nothing of a share folder", Display: "And widget's settings say nothing of a share folder", Fn: s.AndWidgetsSettingsSayNothingOfAShareFolder},
+			{Text: "When the developer asks for widget's share folder", Display: "When the developer asks for widget's share folder", Fn: s.WhenTheDeveloperAsksForWidgetsShareFolder},
+			{Text: "Then they are told widget has no share folder, and the file to write share = true in", Display: "Then they are told widget has no share folder, and the file to write share = true in", Fn: s.ThenTheyAreToldWidgetHasNoShareFolderAndTheFileToWriteShareTrueIn},
+			{Text: "And no folder is made", Display: "And no folder is made", Fn: s.AndNoFolderIsMade},
+		},
+	}
+}
+
+// ProjShare006 is PROJ-SHARE-006: The developer's settings decide whether a project has a share folder over its repository's
+//
+// Intent: as D-013 - a repository's committed file only recommends; the developer can turn off what a repository asks for
+// Source: acceptance/projects/projects-acceptance.md
+type ProjShare006 struct {
+	// Given this machine has a share root
+	GivenThisMachineHasAShareRoot func()
+	// And widget's repository recommends a share folder, and the developer's settings say share = false
+	AndWidgetsRepositoryRecommendsAShareFolderAndTheDevelopersSettingsSayShareFalse func()
+	// When the developer asks for widget's share folder
+	WhenTheDeveloperAsksForWidgetsShareFolder func()
+	// Then they are told widget has no share folder
+	ThenTheyAreToldWidgetHasNoShareFolder func()
+	// And no folder is made
+	AndNoFolderIsMade func()
+}
+
+// Scenario describes PROJ-SHARE-006 with the clause functions this journey supplied.
+func (s ProjShare006) Scenario() Scenario {
+	return Scenario{
+		ID:      "PROJ-SHARE-006",
+		Title:   "The developer's settings decide whether a project has a share folder over its repository's",
+		Feature: "A {project.lower}'s share folder",
+		Status:  "proposed",
+		Persona: "Developer",
+		Intent:  "as D-013 - a repository's committed file only recommends; the developer can turn off what a repository asks for",
+		Source:  "acceptance/projects/projects-acceptance.md",
+		Steps: []Step{
+			{Text: "Given this machine has a {shareRoot.lower}", Display: "Given this machine has a share root", Fn: s.GivenThisMachineHasAShareRoot},
+			{Text: "And widget's repository recommends a share folder, and the developer's settings say share = false", Display: "And widget's repository recommends a share folder, and the developer's settings say share = false", Fn: s.AndWidgetsRepositoryRecommendsAShareFolderAndTheDevelopersSettingsSayShareFalse},
+			{Text: "When the developer asks for widget's share folder", Display: "When the developer asks for widget's share folder", Fn: s.WhenTheDeveloperAsksForWidgetsShareFolder},
+			{Text: "Then they are told widget has no share folder", Display: "Then they are told widget has no share folder", Fn: s.ThenTheyAreToldWidgetHasNoShareFolder},
+			{Text: "And no folder is made", Display: "And no folder is made", Fn: s.AndNoFolderIsMade},
+		},
+	}
+}
+
+// ProjShare007 is PROJ-SHARE-007: A share root that is not a folder is refused
+//
+// Intent: as PROJ-ROOT-002 - a mistyped {shareRoot.lower} is refused when it is set, not found out at the first share
+// Source: acceptance/projects/projects-acceptance.md
+type ProjShare007 struct {
+	// Given there is no folder at the path the developer names
+	GivenThereIsNoFolderAtThePathTheDeveloperNames func()
+	// When they set that path as this machine's share root
+	WhenTheySetThatPathAsThisMachinesShareRoot func()
+	// Then they are told the folder does not exist
+	ThenTheyAreToldTheFolderDoesNotExist func()
+	// And the share root is unchanged
+	AndTheShareRootIsUnchanged func()
+}
+
+// Scenario describes PROJ-SHARE-007 with the clause functions this journey supplied.
+func (s ProjShare007) Scenario() Scenario {
+	return Scenario{
+		ID:      "PROJ-SHARE-007",
+		Title:   "A share root that is not a folder is refused",
+		Feature: "A {project.lower}'s share folder",
+		Status:  "proposed",
+		Persona: "Developer",
+		Intent:  "as PROJ-ROOT-002 - a mistyped {shareRoot.lower} is refused when it is set, not found out at the first share",
+		Source:  "acceptance/projects/projects-acceptance.md",
+		Steps: []Step{
+			{Text: "Given there is no folder at the path the developer names", Display: "Given there is no folder at the path the developer names", Fn: s.GivenThereIsNoFolderAtThePathTheDeveloperNames},
+			{Text: "When they set that path as this machine's {shareRoot.lower}", Display: "When they set that path as this machine's share root", Fn: s.WhenTheySetThatPathAsThisMachinesShareRoot},
+			{Text: "Then they are told the folder does not exist", Display: "Then they are told the folder does not exist", Fn: s.ThenTheyAreToldTheFolderDoesNotExist},
+			{Text: "And the {shareRoot.lower} is unchanged", Display: "And the share root is unchanged", Fn: s.AndTheShareRootIsUnchanged},
+		},
+	}
+}
+
+// ProjShare008 is PROJ-SHARE-008: On a client working through the engine, the share folder is under the Client's own share root
+//
+// Intent: a {client.lower} working through the {engine.lower} has the {project.lower} there, but its own copy of the synced folder here, at a path of its own; the share folder it opens is its own
+// Source: acceptance/projects/projects-acceptance.md
+type ProjShare008 struct {
+	// Given the Client's share root is the folder drive
+	GivenTheClientsShareRootIsTheFolderDrive func()
+	// And widget is on the engine, in its root folder owner-a, and its settings there say it has a share folder
+	AndWidgetIsOnTheEngineInItsRootFolderOwnerAAndItsSettingsThereSayItHasAShareFolder func()
+	// When the developer on the client asks for widget's share folder
+	WhenTheDeveloperOnTheClientAsksForWidgetsShareFolder func()
+	// Then they are answered with drive/owner-a/widget on the client
+	ThenTheyAreAnsweredWithDriveOwnerAWidgetOnTheClient func()
+	// And that folder has been made on the client with its two areas
+	AndThatFolderHasBeenMadeOnTheClientWithItsTwoAreas func()
+}
+
+// Scenario describes PROJ-SHARE-008 with the clause functions this journey supplied.
+func (s ProjShare008) Scenario() Scenario {
+	return Scenario{
+		ID:      "PROJ-SHARE-008",
+		Title:   "On a client working through the engine, the share folder is under the Client's own share root",
+		Feature: "A {project.lower}'s share folder",
+		Status:  "proposed",
+		Persona: "Developer",
+		Intent:  "a {client.lower} working through the {engine.lower} has the {project.lower} there, but its own copy of the synced folder here, at a path of its own; the share folder it opens is its own",
+		Source:  "acceptance/projects/projects-acceptance.md",
+		Steps: []Step{
+			{Text: "Given the {client.possessive} {shareRoot.lower} is the folder drive", Display: "Given the Client's share root is the folder drive", Fn: s.GivenTheClientsShareRootIsTheFolderDrive},
+			{Text: "And widget is on the {engine.lower}, in its {root.lower} folder owner-a, and its settings there say it has a share folder", Display: "And widget is on the engine, in its root folder owner-a, and its settings there say it has a share folder", Fn: s.AndWidgetIsOnTheEngineInItsRootFolderOwnerAAndItsSettingsThereSayItHasAShareFolder},
+			{Text: "When the developer on the {client.lower} asks for widget's share folder", Display: "When the developer on the client asks for widget's share folder", Fn: s.WhenTheDeveloperOnTheClientAsksForWidgetsShareFolder},
+			{Text: "Then they are answered with drive/owner-a/widget on the {client.lower}", Display: "Then they are answered with drive/owner-a/widget on the client", Fn: s.ThenTheyAreAnsweredWithDriveOwnerAWidgetOnTheClient},
+			{Text: "And that folder has been made on the {client.lower} with its two areas", Display: "And that folder has been made on the client with its two areas", Fn: s.AndThatFolderHasBeenMadeOnTheClientWithItsTwoAreas},
+		},
+	}
+}
+
 // SessBack001 is SESS-BACK-001: Starting a session that ended starts it fresh from the current layout
 //
 // Intent: a session is running or it is not there, so one that ended (the engine restarted, or it was quit from inside Zellij) starts fresh from the current layout, never as Zellij's old snapshot (D-015)
@@ -6199,6 +6533,46 @@ func (s SetupCheck010) Scenario() Scenario {
 			{Text: "When the developer runs the setup check", Display: "When the developer runs the setup check", Fn: s.WhenTheDeveloperRunsTheSetupCheck},
 			{Text: "Then the app is marked missing as two copies, naming both", Display: "Then the app is marked missing as two copies, naming both", Fn: s.ThenTheAppIsMarkedMissingAsTwoCopiesNamingBoth},
 			{Text: "And the fix says how to remove either one", Display: "And the fix says how to remove either one", Fn: s.AndTheFixSaysHowToRemoveEitherOne},
+		},
+	}
+}
+
+// SetupCheck011 is SETUP-CHECK-011: A project with a share folder on a machine with no share root is reported, with how to set one
+//
+// Intent: D-043 - a {project.lower} with a share folder needs this machine's {shareRoot.lower}; a machine set up without one, or whose synced folder has gone, is found by the check rather than by the first {session.lower} that asks for the folder
+// Source: acceptance/setup/setup-acceptance.md
+type SetupCheck011 struct {
+	// Given a registered project whose settings say it has a share folder
+	GivenARegisteredProjectWhoseSettingsSayItHasAShareFolder func()
+	// And no share root is set on this machine
+	AndNoShareRootIsSetOnThisMachine func()
+	// When the developer runs the setup check
+	WhenTheDeveloperRunsTheSetupCheck func()
+	// Then the share root is marked missing, naming the project
+	ThenTheShareRootIsMarkedMissingNamingTheProject func()
+	// And the fix is the command that sets one
+	AndTheFixIsTheCommandThatSetsOne func()
+	// And once a share root is set, it is marked present
+	AndOnceAShareRootIsSetItIsMarkedPresent func()
+}
+
+// Scenario describes SETUP-CHECK-011 with the clause functions this journey supplied.
+func (s SetupCheck011) Scenario() Scenario {
+	return Scenario{
+		ID:      "SETUP-CHECK-011",
+		Title:   "A project with a share folder on a machine with no share root is reported, with how to set one",
+		Feature: "The share root",
+		Status:  "proposed",
+		Persona: "Developer",
+		Intent:  "D-043 - a {project.lower} with a share folder needs this machine's {shareRoot.lower}; a machine set up without one, or whose synced folder has gone, is found by the check rather than by the first {session.lower} that asks for the folder",
+		Source:  "acceptance/setup/setup-acceptance.md",
+		Steps: []Step{
+			{Text: "Given a registered {project.lower} whose settings say it has a share folder", Display: "Given a registered project whose settings say it has a share folder", Fn: s.GivenARegisteredProjectWhoseSettingsSayItHasAShareFolder},
+			{Text: "And no {shareRoot.lower} is set on this machine", Display: "And no share root is set on this machine", Fn: s.AndNoShareRootIsSetOnThisMachine},
+			{Text: "When the developer runs the setup check", Display: "When the developer runs the setup check", Fn: s.WhenTheDeveloperRunsTheSetupCheck},
+			{Text: "Then the {shareRoot.lower} is marked missing, naming the {project.lower}", Display: "Then the share root is marked missing, naming the project", Fn: s.ThenTheShareRootIsMarkedMissingNamingTheProject},
+			{Text: "And the fix is the command that sets one", Display: "And the fix is the command that sets one", Fn: s.AndTheFixIsTheCommandThatSetsOne},
+			{Text: "And once a {shareRoot.lower} is set, it is marked present", Display: "And once a share root is set, it is marked present", Fn: s.AndOnceAShareRootIsSetItIsMarkedPresent},
 		},
 	}
 }

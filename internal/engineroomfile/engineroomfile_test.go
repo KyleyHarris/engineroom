@@ -126,3 +126,31 @@ func TestFill(t *testing.T) {
 		t.Fatalf("a missing value was not named: %v", err)
 	}
 }
+
+// D-043: share = true is read, share = false is read as written (so a developer's false can
+// override a repository's true), and a share that is not true or false is refused naming the file
+// rather than read as no share folder. Fails if Has["share"] is lost for false, or a wrong value
+// passes silently.
+func TestShareIsReadAndAWrongValueRefused(t *testing.T) {
+	for _, c := range []struct {
+		text      string
+		share, ok bool
+	}{{"share = true\n", true, true}, {"share = false\n", false, true}, {`share = "yes"` + "\n", false, false}} {
+		f, err := Read(write(t, c.text))
+		if (err == nil) != c.ok {
+			t.Fatalf("%q: err %v", c.text, err)
+		}
+		if !c.ok {
+			if !strings.Contains(err.Error(), Name) {
+				t.Fatalf("%q: the error does not name the file: %v", c.text, err)
+			}
+			continue
+		}
+		if f.Share != c.share || !f.Has["share"] {
+			t.Fatalf("%q: share %v, has %v", c.text, f.Share, f.Has["share"])
+		}
+	}
+	if f, _ := Read(write(t, "reserve = [\"20000-20099\"]\n")); f.Has["share"] {
+		t.Fatal("a file without share says it has one")
+	}
+}

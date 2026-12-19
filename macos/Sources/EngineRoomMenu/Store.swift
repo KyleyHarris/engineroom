@@ -618,6 +618,55 @@ final class Store: ObservableObject {
         NSWorkspace.shared.open(URL(fileURLWithPath: path, isDirectory: true))
     }
 
+    /// Opens a project's share folder in Finder (D-043). With no share root on this Mac it first
+    /// asks for one with a folder picker and sets it (`engineroom share root`); a folder still to be
+    /// made is made only once the developer has seen the commands that make it and said yes. The
+    /// folder opened is this Mac's own, also on a client working through the engine.
+    func openShare(_ project: String) async {
+        guard let client else { return }
+        do {
+            var info = try await client.json(ShareInfo.self, ["api", "share", project])
+            if info.root == nil {
+                let panel = NSOpenPanel()
+                panel.canChooseDirectories = true
+                panel.canChooseFiles = false
+                panel.canCreateDirectories = true
+                panel.prompt = "Use as share root"
+                panel.message = "Choose the folder this Mac keeps projects' share folders in, usually a synced one. Each project's folder goes under it, at the project's place under its root."
+                NSApp.activate(ignoringOtherApps: true)
+                guard panel.runModal() == .OK, let url = panel.url else { return }
+                let (_, code) = try await client.output(["share", "root", url.path])
+                if code != 0 { return alert("The share root was not set", "engineroom share root \(url.path) failed.") }
+                info = try await client.json(ShareInfo.self, ["api", "share", project])
+            }
+            if let problem = info.problem { return alert("\(project)'s share folder cannot be opened", problem) }
+            if let make = info.make, !make.isEmpty {
+                let a = NSAlert()
+                a.messageText = "Make \(project)'s share folder?"
+                a.informativeText = "It is not there yet. This runs, on this Mac:\n\n" + make.joined(separator: "\n")
+                a.addButton(withTitle: "Make it")
+                a.addButton(withTitle: "Cancel")
+                NSApp.activate(ignoringOtherApps: true)
+                guard a.runModal() == .alertFirstButtonReturn else { return }
+            }
+            let (data, code) = try await client.output(["share", "path", project])
+            let path = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+            if code != 0 || path.isEmpty { return alert("\(project)'s share folder was not made", "engineroom share path \(project) failed; its commands are in the history.") }
+            NSWorkspace.shared.open(URL(fileURLWithPath: path, isDirectory: true))
+        } catch {
+            alert("\(project)'s share folder cannot be opened", error.localizedDescription)
+        }
+    }
+
+    /// Says what went wrong with an action that has no page of its own to show it on.
+    private func alert(_ title: String, _ text: String) {
+        let a = NSAlert()
+        a.messageText = title
+        a.informativeText = text
+        NSApp.activate(ignoringOtherApps: true)
+        a.runModal()
+    }
+
     /// Reads what `engineroom settings status` says, as its own lines.
     func readSettingsStatus() async {
         guard let client, let (data, _) = try? await client.output(["settings", "status"]) else { return }
