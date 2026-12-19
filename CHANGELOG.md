@@ -6,6 +6,8 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-19
+
 ### Added
 
 - **A project's share folder**, for what work on it produces that is not code: documents, reports,
